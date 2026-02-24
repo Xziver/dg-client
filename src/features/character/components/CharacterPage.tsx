@@ -1,5 +1,6 @@
 import { useSearch, useNavigate } from "@tanstack/react-router";
-import { PageContainer } from "@/shared/components/layout";
+import { motion } from "framer-motion";
+import { PageContainer, AnimatedPage, AnimatedSection } from "@/shared/components/layout";
 import { GlitchText, CmykBadge, SkewedLabel } from "@/shared/components/decorative";
 import { useGameStore } from "@/features/profile/stores/game-store";
 import {
@@ -109,70 +110,78 @@ export function CharacterPage() {
   }
 
   return (
-    <PageContainer wide>
-      {/* Header */}
-      <div className="mb-6 flex items-start justify-between">
-        <div>
-          <GlitchText
-            text="CHARACTER"
-            as="h1"
-            className="text-3xl font-tech tracking-widest"
-          />
-          <p className="mt-2 font-tech text-xs text-muted-foreground tracking-widest">
-            角色信息 // REAL-TIME DATA
-          </p>
-        </div>
-        <button
-          onClick={() =>
-            navigate({
-              to: "/profile/new",
-              search: { gameId, patientId: patient.id },
-            })
-          }
-          className="flex items-center gap-1.5 border border-border px-3 py-1.5 font-tech text-xs uppercase tracking-widest text-muted-foreground transition-all hover:border-accent hover:text-accent"
-        >
-          <Edit className="w-3.5 h-3.5" />
-          EDIT
-        </button>
-      </div>
-
-      {/* Game Info */}
-      {gameDetail && (
-        <div className="mb-6 border-2 border-border bg-card p-4">
-          <h2 className="font-tech text-xs uppercase tracking-widest text-muted-foreground mb-2">
-            GAME INFO // 游戏信息
-          </h2>
-          <div className="flex items-center gap-4">
-            <span className="font-tech text-sm text-card-foreground">
-              {gameDetail.name}
-            </span>
-            <span className="font-tech text-xs text-muted-foreground uppercase">
-              [{gameDetail.status}]
-            </span>
-          </div>
-        </div>
-      )}
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Patient Section */}
-        <PatientSection patient={patient} />
-
-        {/* Ghost Section */}
-        {ghost ? (
-          <GhostSection ghost={ghost} />
-        ) : (
-          <div className="border-2 border-dashed border-border p-8 flex flex-col items-center justify-center text-center">
-            <Shield className="w-8 h-8 text-muted-foreground mb-3" />
-            <p className="font-sc text-sm text-muted-foreground">
-              未分配幽灵
-            </p>
-            <p className="font-tech text-xs text-muted-foreground mt-1">
-              NO COMPANION GHOST ASSIGNED
+    <AnimatedPage>
+      <PageContainer wide>
+        {/* Header */}
+        <div className="mb-6 flex items-start justify-between">
+          <div>
+            <GlitchText
+              text="CHARACTER"
+              as="h1"
+              className="text-3xl font-tech tracking-widest"
+            />
+            <p className="mt-2 font-tech text-xs text-muted-foreground tracking-widest">
+              角色信息 // REAL-TIME DATA
             </p>
           </div>
+          <button
+            onClick={() =>
+              navigate({
+                to: "/profile/new",
+                search: { gameId, patientId: patient.id },
+              })
+            }
+            className="flex items-center gap-1.5 border border-border px-3 py-1.5 font-tech text-xs uppercase tracking-widest text-muted-foreground transition-all hover:border-accent hover:text-accent"
+          >
+            <Edit className="w-3.5 h-3.5" />
+            EDIT
+          </button>
+        </div>
+
+        {/* Game Info */}
+        {gameDetail && (
+          <AnimatedSection delay={0.05}>
+            <div className="mb-6 border-2 border-border bg-card p-4">
+              <h2 className="font-tech text-xs uppercase tracking-widest text-muted-foreground mb-2">
+                GAME INFO // 游戏信息
+              </h2>
+              <div className="flex items-center gap-4">
+                <span className="font-tech text-sm text-card-foreground">
+                  {gameDetail.name}
+                </span>
+                <span className="font-tech text-xs text-muted-foreground uppercase">
+                  [{gameDetail.status}]
+                </span>
+              </div>
+            </div>
+          </AnimatedSection>
         )}
-      </div>
-    </PageContainer>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* Patient Section */}
+          <AnimatedSection delay={0.1}>
+            <PatientSection patient={patient} />
+          </AnimatedSection>
+
+          {/* Ghost Section */}
+          <AnimatedSection delay={0.15}>
+            {ghost ? (
+              <GhostSection ghost={ghost} />
+            ) : (
+              <div className="border-2 border-dashed border-border p-8 flex flex-col items-center justify-center text-center">
+                <Shield className="w-8 h-8 text-muted-foreground mb-3" />
+                <p className="font-sc text-sm text-muted-foreground">
+                  未分配幽灵
+                </p>
+                <p className="font-tech text-xs text-muted-foreground mt-1">
+                  NO COMPANION GHOST ASSIGNED
+                </p>
+              </div>
+            )}
+          </AnimatedSection>
+        </div>
+      </PageContainer>
+    </AnimatedPage>
   );
 }
 
@@ -386,9 +395,11 @@ function VitalBar({
         <span className="font-tech text-xs">{label}</span>
       </div>
       <div className="flex-1 h-4 border border-border bg-secondary/50 relative overflow-hidden">
-        <div
-          className={cn("h-full transition-all duration-500", colorClass)}
-          style={{ width: `${percent}%` }}
+        <motion.div
+          className={cn("h-full", colorClass)}
+          initial={{ width: 0 }}
+          animate={{ width: `${percent}%` }}
+          transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
         />
         <span className="absolute inset-0 flex items-center justify-center font-tech text-[10px] text-foreground">
           {current}/{max}

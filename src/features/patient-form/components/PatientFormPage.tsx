@@ -3,7 +3,8 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { PageContainer } from "@/shared/components/layout";
+import { AnimatePresence, motion } from "framer-motion";
+import { PageContainer, AnimatedPage } from "@/shared/components/layout";
 import { GlitchText } from "@/shared/components/decorative";
 import { useAuthStore } from "@/features/auth/stores/auth-store";
 import { useGameStore } from "@/features/profile/stores/game-store";
@@ -198,132 +199,144 @@ export function PatientFormPage() {
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <PageContainer>
-      {/* Toolbar */}
-      <div className="sticky top-14 z-10 -mx-4 mb-6 border-b-2 border-border bg-background/95 px-4 py-3 backdrop-blur-sm">
-        <div className="flex items-center justify-between max-w-5xl mx-auto">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigate({ to: "/profile" })}
-              className="flex items-center gap-1 font-tech text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              BACK
-            </button>
-            <span className="text-border">|</span>
-            <span className="font-tech text-xs uppercase tracking-widest text-muted-foreground">
-              {isEditMode ? "EDIT MODE" : "CREATE MODE"}
-            </span>
-          </div>
+    <AnimatedPage>
+      <PageContainer>
+        {/* Toolbar */}
+        <div className="sticky top-14 z-10 -mx-4 mb-6 border-b-2 border-border bg-background/95 px-4 py-3 backdrop-blur-sm">
+          <div className="flex items-center justify-between max-w-5xl mx-auto">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => navigate({ to: "/profile" })}
+                className="flex items-center gap-1 font-tech text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                BACK
+              </button>
+              <span className="text-border">|</span>
+              <span className="font-tech text-xs uppercase tracking-widest text-muted-foreground">
+                {isEditMode ? "EDIT MODE" : "CREATE MODE"}
+              </span>
+            </div>
 
-          <div className="flex items-center gap-2">
-            {!isEditMode && (
+            <div className="flex items-center gap-2">
+              {!isEditMode && (
+                <button
+                  type="button"
+                  onClick={handleSaveDraft}
+                  className="flex items-center gap-1.5 border border-border px-3 py-1.5 font-tech text-xs uppercase tracking-widest text-muted-foreground transition-all hover:border-foreground hover:text-foreground"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  SAVE DRAFT
+                </button>
+              )}
               <button
                 type="button"
-                onClick={handleSaveDraft}
-                className="flex items-center gap-1.5 border border-border px-3 py-1.5 font-tech text-xs uppercase tracking-widest text-muted-foreground transition-all hover:border-foreground hover:text-foreground"
+                onClick={handleReset}
+                className="flex items-center gap-1.5 border border-border px-3 py-1.5 font-tech text-xs uppercase tracking-widest text-muted-foreground transition-all hover:border-destructive hover:text-destructive"
               >
-                <Save className="w-3.5 h-3.5" />
-                SAVE DRAFT
+                <RotateCcw className="w-3.5 h-3.5" />
+                RESET
               </button>
-            )}
+              <button
+                onClick={onSubmit}
+                disabled={isSubmitting || !gameId}
+                className="flex items-center gap-1.5 border-2 border-accent bg-accent/10 px-4 py-1.5 font-tech text-xs uppercase tracking-widest text-accent transition-all hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Upload className="w-3.5 h-3.5" />
+                )}
+                {isEditMode ? "UPDATE" : "SUBMIT"}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Header */}
+        <div className="mb-8">
+          <GlitchText
+            text={isEditMode ? "EDIT PROFILE" : "MEDICAL APPLICATION"}
+            as="h1"
+            className="text-2xl font-tech tracking-widest"
+          />
+          <p className="mt-2 font-tech text-xs text-muted-foreground tracking-widest">
+            {isEditMode
+              ? "编辑患者档案 // EDIT PATIENT RECORD"
+              : "患者信息录入 // NEW PATIENT RECORD"}
+          </p>
+          {!gameId && (
+            <p className="mt-2 font-tech text-xs text-destructive">
+              WARNING: 未选择游戏，请先在 PROFILE 页面选择游戏
+            </p>
+          )}
+        </div>
+
+        {/* Form */}
+        <form onSubmit={onSubmit} className="space-y-8">
+          {/* Public Layer */}
+          <BasicInfoSection
+            register={register}
+            errors={errors}
+            portraitUrl={watch("portrait_url")}
+            onPortraitChange={(v) => setValue("portrait_url", v)}
+          />
+
+          <AppearanceSection register={register} />
+
+          <PersonalStatementSection register={register} />
+
+          {/* Secret Layer Toggle */}
+          <div className="border-t-2 border-border pt-4">
             <button
               type="button"
-              onClick={handleReset}
-              className="flex items-center gap-1.5 border border-border px-3 py-1.5 font-tech text-xs uppercase tracking-widest text-muted-foreground transition-all hover:border-destructive hover:text-destructive"
+              onClick={() => setShowSecret(!showSecret)}
+              className="flex items-center gap-2 font-tech text-xs uppercase tracking-widest text-accent transition-all hover:text-foreground"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              RESET
-            </button>
-            <button
-              onClick={onSubmit}
-              disabled={isSubmitting || !gameId}
-              className="flex items-center gap-1.5 border-2 border-accent bg-accent/10 px-4 py-1.5 font-tech text-xs uppercase tracking-widest text-accent transition-all hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
-            >
-              {isSubmitting ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              {showSecret ? (
+                <EyeOff className="w-4 h-4" />
               ) : (
-                <Upload className="w-3.5 h-3.5" />
+                <Eye className="w-4 h-4" />
               )}
-              {isEditMode ? "UPDATE" : "SUBMIT"}
+              {showSecret
+                ? "ENCRYPTION OFF — HIDE RESTRICTED AREA"
+                : "ACCESS RESTRICTED AREA"}
             </button>
           </div>
-        </div>
-      </div>
 
-      {/* Header */}
-      <div className="mb-8">
-        <GlitchText
-          text={isEditMode ? "EDIT PROFILE" : "MEDICAL APPLICATION"}
-          as="h1"
-          className="text-2xl font-tech tracking-widest"
-        />
-        <p className="mt-2 font-tech text-xs text-muted-foreground tracking-widest">
-          {isEditMode
-            ? "编辑患者档案 // EDIT PATIENT RECORD"
-            : "患者信息录入 // NEW PATIENT RECORD"}
-        </p>
-        {!gameId && (
-          <p className="mt-2 font-tech text-xs text-destructive">
-            WARNING: 未选择游戏，请先在 PROFILE 页面选择游戏
-          </p>
-        )}
-      </div>
+          {/* Secret Layer with animation */}
+          <AnimatePresence>
+            {showSecret && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
+                className="overflow-hidden"
+              >
+                <div className="space-y-8">
+                  <SoulColorSelector
+                    watch={watch}
+                    setValue={setValue}
+                    error={errors.soul_color?.message}
+                  />
 
-      {/* Form */}
-      <form onSubmit={onSubmit} className="space-y-8">
-        {/* Public Layer */}
-        <BasicInfoSection
-          register={register}
-          errors={errors}
-          portraitUrl={watch("portrait_url")}
-          onPortraitChange={(v) => setValue("portrait_url", v)}
-        />
+                  <MemoryArchivesSection register={register} watch={watch} />
 
-        <AppearanceSection register={register} />
-
-        <PersonalStatementSection register={register} />
-
-        {/* Secret Layer Toggle */}
-        <div className="border-t-2 border-border pt-4">
-          <button
-            type="button"
-            onClick={() => setShowSecret(!showSecret)}
-            className="flex items-center gap-2 font-tech text-xs uppercase tracking-widest text-accent transition-all hover:text-foreground"
-          >
-            {showSecret ? (
-              <EyeOff className="w-4 h-4" />
-            ) : (
-              <Eye className="w-4 h-4" />
+                  <IdealSelfSection register={register} />
+                </div>
+              </motion.div>
             )}
-            {showSecret
-              ? "ENCRYPTION OFF — HIDE RESTRICTED AREA"
-              : "ACCESS RESTRICTED AREA"}
-          </button>
+          </AnimatePresence>
+        </form>
+
+        {/* Footer */}
+        <div className="mt-12 border-t-2 border-border pt-4 pb-8">
+          <p className="font-tech text-[10px] text-muted-foreground tracking-widest">
+            DIGITAL GHOST // 电子幽灵 — MEDICAL APPLICATION FORM v2.0
+          </p>
         </div>
-
-        {/* Secret Layer */}
-        {showSecret && (
-          <div className="space-y-8">
-            <SoulColorSelector
-              watch={watch}
-              setValue={setValue}
-              error={errors.soul_color?.message}
-            />
-
-            <MemoryArchivesSection register={register} watch={watch} />
-
-            <IdealSelfSection register={register} />
-          </div>
-        )}
-      </form>
-
-      {/* Footer */}
-      <div className="mt-12 border-t-2 border-border pt-4 pb-8">
-        <p className="font-tech text-[10px] text-muted-foreground tracking-widest">
-          DIGITAL GHOST // 电子幽灵 — MEDICAL APPLICATION FORM v2.0
-        </p>
-      </div>
-    </PageContainer>
+      </PageContainer>
+    </AnimatedPage>
   );
 }

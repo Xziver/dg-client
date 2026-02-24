@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { PageContainer } from "@/shared/components/layout";
+import { AnimatePresence, motion } from "framer-motion";
+import { PageContainer, AnimatedPage, AnimatedSection } from "@/shared/components/layout";
 import { GlitchText } from "@/shared/components/decorative";
 import { CmykBadge } from "@/shared/components/decorative";
 import { useAuthStore } from "@/features/auth/stores/auth-store";
@@ -45,127 +46,143 @@ export function ProfilePage() {
   const activePatientId = currentPlayer?.active_patient_id ?? null;
 
   return (
-    <PageContainer>
-      <div className="mb-8">
-        <GlitchText
-          text="PROFILE"
-          as="h1"
-          className="text-3xl font-tech tracking-widest"
-        />
-        <p className="mt-2 font-tech text-xs text-muted-foreground tracking-widest">
-          角色档案管理 // CHARACTER ARCHIVE
-        </p>
-      </div>
+    <AnimatedPage>
+      <PageContainer>
+        <div className="mb-8">
+          <GlitchText
+            text="PROFILE"
+            as="h1"
+            className="text-3xl font-tech tracking-widest"
+          />
+          <p className="mt-2 font-tech text-xs text-muted-foreground tracking-widest">
+            角色档案管理 // CHARACTER ARCHIVE
+          </p>
+        </div>
 
-      {/* Game Selector */}
-      <section className="mb-6">
-        <h2 className="font-tech text-xs uppercase tracking-widest text-muted-foreground mb-3">
-          SELECT GAME // 选择游戏
-        </h2>
-        {gamesLoading ? (
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Loader2 className="w-4 h-4 animate-spin" />
-            <span className="font-tech text-xs">LOADING...</span>
-          </div>
-        ) : games.length === 0 ? (
-          <div className="border-2 border-dashed border-border p-8 text-center">
-            <Gamepad2 className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-            <p className="font-sc text-sm text-muted-foreground">
-              你还没有加入任何游戏
-            </p>
-            <p className="font-tech text-xs text-muted-foreground mt-1">
-              NO GAMES FOUND
-            </p>
-          </div>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {games.map((game) => (
-              <button
-                key={game.game_id}
-                onClick={() => setActiveGame(game.game_id)}
-                className={`border-2 px-4 py-2 font-tech text-sm uppercase tracking-wider transition-all ${
-                  activeGameId === game.game_id
-                    ? "border-accent bg-accent/10 text-accent shadow-hard-sm"
-                    : "border-border text-muted-foreground hover:border-foreground hover:text-foreground"
-                }`}
-              >
-                {game.name}
-                <span className="ml-2 text-xs opacity-50">
-                  [{game.status}]
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Character List */}
-      {activeGameId && (
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-tech text-xs uppercase tracking-widest text-muted-foreground">
-              CHARACTERS // 角色列表
+        {/* Game Selector */}
+        <AnimatedSection delay={0.05}>
+          <section className="mb-6">
+            <h2 className="font-tech text-xs uppercase tracking-widest text-muted-foreground mb-3">
+              SELECT GAME // 选择游戏
             </h2>
-            <button
-              onClick={() =>
-                navigate({ to: "/profile/new", search: { gameId: activeGameId } })
-              }
-              className="flex items-center gap-1.5 border-2 border-accent px-3 py-1.5 font-tech text-xs uppercase tracking-widest text-accent transition-all hover:bg-accent hover:text-accent-foreground hover:shadow-hard-sm"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              NEW PROFILE
-            </button>
-          </div>
+            {gamesLoading ? (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span className="font-tech text-xs">LOADING...</span>
+              </div>
+            ) : games.length === 0 ? (
+              <div className="border-2 border-dashed border-border p-8 text-center">
+                <Gamepad2 className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                <p className="font-sc text-sm text-muted-foreground">
+                  你还没有加入任何游戏
+                </p>
+                <p className="font-tech text-xs text-muted-foreground mt-1">
+                  NO GAMES FOUND
+                </p>
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {games.map((game) => (
+                  <button
+                    key={game.game_id}
+                    onClick={() => setActiveGame(game.game_id)}
+                    className={`border-2 px-4 py-2 font-tech text-sm uppercase tracking-wider transition-all ${
+                      activeGameId === game.game_id
+                        ? "border-accent bg-accent/10 text-accent shadow-hard-sm"
+                        : "border-border text-muted-foreground hover:border-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {game.name}
+                    <span className="ml-2 text-xs opacity-50">
+                      [{game.status}]
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        </AnimatedSection>
 
-          {charsLoading ? (
-            <div className="flex items-center gap-2 text-muted-foreground py-8">
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span className="font-tech text-xs">LOADING CHARACTERS...</span>
-            </div>
-          ) : characters.length === 0 ? (
-            <div className="border-2 border-dashed border-border p-8 text-center">
-              <p className="font-sc text-sm text-muted-foreground">
-                该游戏中还没有角色
-              </p>
-              <p className="font-tech text-xs text-muted-foreground mt-1">
-                NO CHARACTERS IN THIS GAME
-              </p>
-            </div>
-          ) : (
-            <div className="grid gap-3">
-              {characters.map((char) => (
-                <CharacterCard
-                  key={char.patient_id}
-                  character={char}
-                  isActive={char.patient_id === activePatientId}
-                  isDeleting={deleteMutation.isPending}
-                  isSwitching={switchMutation.isPending}
-                  showDeleteConfirm={deleteConfirm === char.patient_id}
-                  onSwitch={() =>
-                    switchMutation.mutate(char.patient_id)
+        {/* Character List */}
+        {activeGameId && (
+          <AnimatedSection delay={0.1}>
+            <section>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="font-tech text-xs uppercase tracking-widest text-muted-foreground">
+                  CHARACTERS // 角色列表
+                </h2>
+                <button
+                  onClick={() =>
+                    navigate({ to: "/profile/new", search: { gameId: activeGameId } })
                   }
-                  onViewDetail={() =>
-                    navigate({
-                      to: "/character",
-                      search: {
-                        gameId: activeGameId,
-                        patientId: char.patient_id,
-                      },
-                    })
-                  }
-                  onDelete={() => setDeleteConfirm(char.patient_id)}
-                  onDeleteConfirm={() => {
-                    deleteMutation.mutate(char.patient_id);
-                    setDeleteConfirm(null);
-                  }}
-                  onDeleteCancel={() => setDeleteConfirm(null)}
-                />
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-    </PageContainer>
+                  className="flex items-center gap-1.5 border-2 border-accent px-3 py-1.5 font-tech text-xs uppercase tracking-widest text-accent transition-all hover:bg-accent hover:text-accent-foreground hover:shadow-hard-sm"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  NEW PROFILE
+                </button>
+              </div>
+
+              {charsLoading ? (
+                <div className="flex items-center gap-2 text-muted-foreground py-8">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span className="font-tech text-xs">LOADING CHARACTERS...</span>
+                </div>
+              ) : characters.length === 0 ? (
+                <div className="border-2 border-dashed border-border p-8 text-center">
+                  <p className="font-sc text-sm text-muted-foreground">
+                    该游戏中还没有角色
+                  </p>
+                  <p className="font-tech text-xs text-muted-foreground mt-1">
+                    NO CHARACTERS IN THIS GAME
+                  </p>
+                </div>
+              ) : (
+                <div className="grid gap-3">
+                  <AnimatePresence>
+                    {characters.map((char) => (
+                      <motion.div
+                        key={char.patient_id}
+                        layout
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <CharacterCard
+                          character={char}
+                          isActive={char.patient_id === activePatientId}
+                          isDeleting={deleteMutation.isPending}
+                          isSwitching={switchMutation.isPending}
+                          showDeleteConfirm={deleteConfirm === char.patient_id}
+                          onSwitch={() =>
+                            switchMutation.mutate(char.patient_id)
+                          }
+                          onViewDetail={() =>
+                            navigate({
+                              to: "/character",
+                              search: {
+                                gameId: activeGameId,
+                                patientId: char.patient_id,
+                              },
+                            })
+                          }
+                          onDelete={() => setDeleteConfirm(char.patient_id)}
+                          onDeleteConfirm={() => {
+                            deleteMutation.mutate(char.patient_id);
+                            setDeleteConfirm(null);
+                          }}
+                          onDeleteCancel={() => setDeleteConfirm(null)}
+                        />
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                </div>
+              )}
+            </section>
+          </AnimatedSection>
+        )}
+      </PageContainer>
+    </AnimatedPage>
   );
 }
 
@@ -255,31 +272,39 @@ function CharacterCard({
       </div>
 
       {/* Delete Confirmation Overlay */}
-      {showDeleteConfirm && (
-        <div className="absolute inset-0 flex items-center justify-center bg-background/90 border-2 border-destructive">
-          <div className="flex items-center gap-4">
-            <AlertTriangle className="w-5 h-5 text-destructive shrink-0" />
-            <p className="font-sc text-sm text-foreground">
-              确认删除此角色？
-            </p>
-            <div className="flex gap-2">
-              <button
-                onClick={onDeleteConfirm}
-                disabled={isDeleting}
-                className="border-2 border-destructive bg-destructive/10 px-3 py-1 font-tech text-xs uppercase text-destructive hover:bg-destructive hover:text-white disabled:opacity-50"
-              >
-                {isDeleting ? "..." : "DELETE"}
-              </button>
-              <button
-                onClick={onDeleteCancel}
-                className="border-2 border-border px-3 py-1 font-tech text-xs uppercase text-muted-foreground hover:border-foreground hover:text-foreground"
-              >
-                CANCEL
-              </button>
+      <AnimatePresence>
+        {showDeleteConfirm && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="absolute inset-0 flex items-center justify-center bg-background/90 border-2 border-destructive"
+          >
+            <div className="flex items-center gap-4">
+              <AlertTriangle className="w-5 h-5 text-destructive shrink-0" />
+              <p className="font-sc text-sm text-foreground">
+                确认删除此角色？
+              </p>
+              <div className="flex gap-2">
+                <button
+                  onClick={onDeleteConfirm}
+                  disabled={isDeleting}
+                  className="border-2 border-destructive bg-destructive/10 px-3 py-1 font-tech text-xs uppercase text-destructive hover:bg-destructive hover:text-white disabled:opacity-50"
+                >
+                  {isDeleting ? "..." : "DELETE"}
+                </button>
+                <button
+                  onClick={onDeleteCancel}
+                  className="border-2 border-border px-3 py-1 font-tech text-xs uppercase text-muted-foreground hover:border-foreground hover:text-foreground"
+                >
+                  CANCEL
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

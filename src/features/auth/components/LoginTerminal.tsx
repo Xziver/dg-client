@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { motion, AnimatePresence } from "framer-motion";
 import { GlitchText, ScanlineOverlay } from "@/shared/components/decorative";
 import { useAuthStore } from "@/features/auth/stores/auth-store";
 import { setBaseUrl, ApiError } from "@/lib/api";
@@ -200,7 +201,12 @@ export function LoginTerminal() {
       <ScanlineOverlay />
 
       {/* Title */}
-      <div className="flex-shrink-0 pt-[15vh] pb-8 text-center">
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+        className="flex-shrink-0 pt-[15vh] pb-8 text-center"
+      >
         <GlitchText
           text="DIGITAL GHOST"
           as="h1"
@@ -209,7 +215,7 @@ export function LoginTerminal() {
         <p className="mt-2 font-tech text-sm text-muted-foreground tracking-[0.3em]">
           电 子 幽 灵
         </p>
-      </div>
+      </motion.div>
 
       {/* Terminal output */}
       <div className="flex-1 overflow-hidden px-4">
@@ -217,21 +223,31 @@ export function LoginTerminal() {
           ref={outputRef}
           className="mx-auto max-w-2xl h-full overflow-y-auto pb-4 font-tech text-sm leading-relaxed"
         >
-          {lines.map((line, i) => (
-            <div
-              key={i}
-              className={`${lineColor[line.type]} ${
-                line.text === "" ? "h-4" : ""
-              }`}
-            >
-              {line.text}
-            </div>
-          ))}
+          <AnimatePresence>
+            {lines.map((line, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.15 }}
+                className={`${lineColor[line.type]} ${
+                  line.text === "" ? "h-4" : ""
+                }`}
+              >
+                {line.text}
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
       </div>
 
       {/* Input area */}
-      <div className="flex-shrink-0 border-t border-border bg-black/90 px-4 py-3">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: bootDone ? 1 : 0.3, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.3 }}
+        className="flex-shrink-0 border-t border-border bg-black/90 px-4 py-3"
+      >
         <div className="mx-auto flex max-w-2xl items-center gap-2 font-tech text-sm">
           <span className="text-soul-c shrink-0">
             {awaitingPassword ? "PASSWORD >" : "DG >"}
@@ -258,7 +274,7 @@ export function LoginTerminal() {
             <span className="text-warning animate-pulse">PROCESSING...</span>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

@@ -9,7 +9,8 @@ import {
 import { ConnectionIndicator } from "@/shared/components/feedback";
 import { useAuthStore } from "@/features/auth/stores/auth-store";
 import { useWsStore } from "@/lib/ws";
-import { ChevronRight, User, LogOut } from "lucide-react";
+import { audioEngine, useAudioStore } from "@/lib/audio";
+import { ChevronRight, User, LogOut, Volume2, VolumeX } from "lucide-react";
 
 const routeLabels: Record<string, string> = {
   "/": "MAIN MENU",
@@ -26,6 +27,7 @@ export function Navbar() {
   const matches = useMatches();
   const { user, logout } = useAuthStore();
   const wsState = useWsStore((s) => s.connectionState);
+  const muted = useAudioStore((s) => s.muted);
 
   // Map ws store state to ConnectionIndicator state
   const indicatorState: "connected" | "reconnecting" | "disconnected" =
@@ -42,6 +44,10 @@ export function Navbar() {
   const handleLogout = () => {
     logout();
     navigate({ to: "/login" });
+  };
+
+  const handleToggleMute = () => {
+    audioEngine.setMuted(!muted);
   };
 
   return (
@@ -61,8 +67,25 @@ export function Navbar() {
           </span>
         </div>
 
-        {/* Right: Connection + User */}
+        {/* Right: Audio + Connection + User */}
         <div className="flex items-center gap-4">
+          {/* Audio Toggle */}
+          <button
+            onClick={handleToggleMute}
+            className={`transition-colors ${
+              muted
+                ? "text-destructive hover:text-foreground"
+                : "text-muted-foreground hover:text-accent"
+            }`}
+            title={muted ? "UNMUTE" : "MUTE"}
+          >
+            {muted ? (
+              <VolumeX className="h-4 w-4" />
+            ) : (
+              <Volume2 className="h-4 w-4" />
+            )}
+          </button>
+
           <ConnectionIndicator state={indicatorState} />
 
           {user && (
