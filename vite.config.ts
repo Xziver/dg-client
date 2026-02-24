@@ -1,3 +1,4 @@
+/// <reference types="vitest" />
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -14,6 +15,13 @@ export default defineConfig(async () => ({
     alias: {
       "@": resolve(__dirname, "./src"),
     },
+  },
+
+  // Vitest config
+  test: {
+    globals: true,
+    environment: "jsdom",
+    setupFiles: ["./src/test-setup.ts"],
   },
 
   // Vite options tailored for Tauri development
