@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/*
+ * ============================================
+ * DIGITAL GHOST // Design System
+ * ============================================
+ */
+
+@theme {
+  /* CMYK Soul Colors */
+  --color-soul-c: #2563eb;
+  --color-soul-m: #dc2626;
+  --color-soul-y: #eab308;
+  --color-soul-k: #000000;
+
+  /* Functional Colors */
+  --color-online: #22c55e;
+  --color-warning: #eab308;
+  --color-danger: #dc2626;
+  --color-secret: #581c87;
+
+  /* Fonts */
+  --font-tech: "Share Tech Mono", monospace;
+  --font-sc: "Noto Sans SC", sans-serif;
+}
+
+/* Base styles */
+body {
+  font-family: var(--font-sc);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Remove default focus outlines, use custom */
+*:focus-visible {
+  outline: 2px solid var(--color-soul-c);
+  outline-offset: 2px;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #404040;
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #525252;
+}
+
+/* Selection */
+::selection {
+  background: var(--color-soul-c);
+  color: white;
+}
