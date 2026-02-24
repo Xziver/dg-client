@@ -1,24 +1,26 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider } from "@tanstack/react-router";
 import { Toaster } from "@/shared/components/ui/sonner";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
-import { GlitchText, ScanlineOverlay } from "@/shared/components/decorative";
+import { router } from "@/app/routes";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 export default function App() {
   return (
-    <TooltipProvider>
-      <div className="relative min-h-screen bg-background text-foreground flex items-center justify-center">
-        <ScanlineOverlay />
-        <div className="text-center space-y-4">
-          <GlitchText
-            text="DIGITAL GHOST"
-            as="h1"
-            className="text-4xl font-tech font-bold tracking-widest"
-          />
-          <p className="font-tech text-muted-foreground tracking-widest text-sm">
-            电子幽灵 // INITIALIZING...
-          </p>
-        </div>
-      </div>
-      <Toaster />
-    </TooltipProvider>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <RouterProvider router={router} />
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 }
