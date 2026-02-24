@@ -1,43 +1,145 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /*
  * ============================================
- * DIGITAL GHOST // Design System
+ * DIGITAL GHOST // 电子幽灵
+ * Design System — Cyberpunk Terminal Aesthetic
  * ============================================
  */
 
-@theme {
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Border radius — 0 for pixel-art aesthetic */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+
+  /* shadcn/ui semantic color mapping */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
   /* CMYK Soul Colors */
-  --color-soul-c: #2563eb;
-  --color-soul-m: #dc2626;
-  --color-soul-y: #eab308;
-  --color-soul-k: #000000;
+  --color-soul-c: oklch(0.546 0.245 262.881);
+  --color-soul-m: oklch(0.577 0.245 27.325);
+  --color-soul-y: oklch(0.795 0.184 86.047);
+  --color-soul-k: oklch(0 0 0);
 
   /* Functional Colors */
-  --color-online: #22c55e;
-  --color-warning: #eab308;
-  --color-danger: #dc2626;
-  --color-secret: #581c87;
+  --color-online: oklch(0.723 0.219 149.579);
+  --color-warning: oklch(0.795 0.184 86.047);
+  --color-danger: oklch(0.577 0.245 27.325);
+  --color-secret: oklch(0.345 0.172 310.821);
 
-  /* Fonts */
+  /* Typography */
   --font-tech: "Share Tech Mono", monospace;
   --font-sc: "Noto Sans SC", sans-serif;
 }
 
-/* Base styles */
-body {
-  font-family: var(--font-sc);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/*
+ * Theme — dark cyberpunk default
+ * Black background, high contrast, neon accents
+ */
+:root {
+  --radius: 0px;
+  --background: oklch(0.08 0 0);
+  --foreground: oklch(0.95 0 0);
+  --card: oklch(0.12 0 0);
+  --card-foreground: oklch(0.95 0 0);
+  --popover: oklch(0.1 0 0);
+  --popover-foreground: oklch(0.95 0 0);
+  --primary: oklch(0.95 0 0);
+  --primary-foreground: oklch(0.08 0 0);
+  --secondary: oklch(0.18 0 0);
+  --secondary-foreground: oklch(0.9 0 0);
+  --muted: oklch(0.18 0 0);
+  --muted-foreground: oklch(0.6 0 0);
+  --accent: oklch(0.546 0.245 262.881);
+  --accent-foreground: oklch(0.95 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.3 0 0);
+  --input: oklch(0.25 0 0);
+  --ring: oklch(0.546 0.245 262.881);
+  --chart-1: oklch(0.546 0.245 262.881);
+  --chart-2: oklch(0.577 0.245 27.325);
+  --chart-3: oklch(0.795 0.184 86.047);
+  --chart-4: oklch(0.723 0.219 149.579);
+  --chart-5: oklch(0.345 0.172 310.821);
 }
 
-/* Remove default focus outlines, use custom */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sc;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/*
+ * ============================================
+ * Hard Shadow Utilities
+ * ============================================
+ */
+.shadow-hard {
+  box-shadow: 8px 8px 0px 0px rgba(0, 0, 0, 1);
+}
+
+.shadow-hard-sm {
+  box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 1);
+}
+
+.shadow-hard-soul-c {
+  box-shadow: 8px 8px 0px 0px oklch(0.546 0.245 262.881);
+}
+
+.shadow-hard-soul-m {
+  box-shadow: 8px 8px 0px 0px oklch(0.577 0.245 27.325);
+}
+
+.shadow-hard-soul-y {
+  box-shadow: 8px 8px 0px 0px oklch(0.795 0.184 86.047);
+}
+
+.shadow-hard-soul-k {
+  box-shadow: 8px 8px 0px 0px oklch(0 0 0);
+}
+
+/*
+ * ============================================
+ * Focus & Scrollbar & Selection
+ * ============================================
+ */
 *:focus-visible {
   outline: 2px solid var(--color-soul-c);
   outline-offset: 2px;
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -48,16 +150,78 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #404040;
-  border-radius: 0;
+  background: oklch(0.3 0 0);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #525252;
+  background: oklch(0.4 0 0);
 }
 
-/* Selection */
 ::selection {
   background: var(--color-soul-c);
   color: white;
+}
+
+/*
+ * ============================================
+ * Scanline Overlay
+ * ============================================
+ */
+.scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 1px,
+    rgba(0, 0, 0, 0.08) 1px,
+    rgba(0, 0, 0, 0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 50;
+}
+
+/*
+ * ============================================
+ * Glitch Keyframes
+ * ============================================
+ */
+@keyframes glitch-1 {
+  0%, 100% { clip-path: inset(0 0 95% 0); transform: translate(-2px, -2px); }
+  20% { clip-path: inset(20% 0 60% 0); transform: translate(2px, 2px); }
+  40% { clip-path: inset(40% 0 30% 0); transform: translate(-2px, 0); }
+  60% { clip-path: inset(60% 0 10% 0); transform: translate(2px, -2px); }
+  80% { clip-path: inset(80% 0 0% 0); transform: translate(-2px, 2px); }
+}
+
+@keyframes glitch-2 {
+  0%, 100% { clip-path: inset(95% 0 0 0); transform: translate(2px, 2px); }
+  20% { clip-path: inset(10% 0 70% 0); transform: translate(-2px, -2px); }
+  40% { clip-path: inset(50% 0 20% 0); transform: translate(2px, 0); }
+  60% { clip-path: inset(30% 0 50% 0); transform: translate(-2px, 2px); }
+  80% { clip-path: inset(5% 0 80% 0); transform: translate(2px, -2px); }
+}
+
+/*
+ * ============================================
+ * Print Styles
+ * ============================================
+ */
+@media print {
+  body {
+    width: 1080px !important;
+    zoom: 0.73;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  textarea {
+    overflow: visible !important;
+    height: auto !important;
+  }
 }

@@ -1,9 +1,24 @@
+import { Toaster } from "@/shared/components/ui/sonner";
+import { TooltipProvider } from "@/shared/components/ui/tooltip";
+import { GlitchText, ScanlineOverlay } from "@/shared/components/decorative";
+
 export default function App() {
   return (
-    <div className="min-h-screen bg-black text-white font-tech flex items-center justify-center">
-      <h1 className="text-2xl tracking-widest uppercase">
-        DIGITAL GHOST // 电子幽灵
-      </h1>
-    </div>
+    <TooltipProvider>
+      <div className="relative min-h-screen bg-background text-foreground flex items-center justify-center">
+        <ScanlineOverlay />
+        <div className="text-center space-y-4">
+          <GlitchText
+            text="DIGITAL GHOST"
+            as="h1"
+            className="text-4xl font-tech font-bold tracking-widest"
+          />
+          <p className="font-tech text-muted-foreground tracking-widest text-sm">
+            电子幽灵 // INITIALIZING...
+          </p>
+        </div>
+      </div>
+      <Toaster />
+    </TooltipProvider>
   );
 }
