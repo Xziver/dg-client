@@ -8,6 +8,7 @@ import {
 } from "@/shared/components/ui/dropdown-menu";
 import { ConnectionIndicator } from "@/shared/components/feedback";
 import { useAuthStore } from "@/features/auth/stores/auth-store";
+import { useWsStore } from "@/lib/ws";
 import { ChevronRight, User, LogOut } from "lucide-react";
 
 const routeLabels: Record<string, string> = {
@@ -24,6 +25,15 @@ export function Navbar() {
   const navigate = useNavigate();
   const matches = useMatches();
   const { user, logout } = useAuthStore();
+  const wsState = useWsStore((s) => s.connectionState);
+
+  // Map ws store state to ConnectionIndicator state
+  const indicatorState: "connected" | "reconnecting" | "disconnected" =
+    wsState === "connected"
+      ? "connected"
+      : wsState === "reconnecting" || wsState === "connecting"
+        ? "reconnecting"
+        : "disconnected";
 
   const currentPath =
     matches.length > 0 ? matches[matches.length - 1]!.pathname : "/";
@@ -53,7 +63,7 @@ export function Navbar() {
 
         {/* Right: Connection + User */}
         <div className="flex items-center gap-4">
-          <ConnectionIndicator state="disconnected" />
+          <ConnectionIndicator state={indicatorState} />
 
           {user && (
             <DropdownMenu>
