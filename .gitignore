@@ -32,3 +32,7 @@ coverage/
 # TypeScript build info
 *.tsbuildinfo
 vite.config.d.ts
+
+# Misc
+CLAUDE.md
+.claude/
