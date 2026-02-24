@@ -2,6 +2,14 @@ import { get, post, put, del } from "./client";
 import type {
   ListGamesResponse,
   GameDetailResponse,
+  ListCharactersResponse,
+  PatientDetailResponse,
+  ActiveCharacterResponse,
+  CreatePatientResponse,
+  UpdatePatientResponse,
+  SwitchCharacterResponse,
+  DeletePatientResponse,
+  ListSessionsResponse,
 } from "@/shared/types";
 
 export const gamesApi = {
@@ -28,20 +36,8 @@ export const gamesApi = {
     return post(`/api/games/${gameId}/players`, { user_id: userId, role });
   },
 
-  getTimeline(gameId: string, limit?: number): Promise<unknown> {
-    const params = limit ? `?limit=${limit}` : "";
-    return get(`/api/games/${gameId}/timeline${params}`);
-  },
-};
-
-export const sessionsApi = {
-  getSession(sessionId: string): Promise<unknown> {
-    return get(`/api/sessions/${sessionId}`);
-  },
-
-  getTimeline(sessionId: string, limit?: number): Promise<unknown> {
-    const params = limit ? `?limit=${limit}` : "";
-    return get(`/api/sessions/${sessionId}/timeline${params}`);
+  listSessions(gameId: string): Promise<ListSessionsResponse> {
+    return get<ListSessionsResponse>(`/api/games/${gameId}/sessions`);
   },
 };
 
@@ -49,34 +45,69 @@ export const charactersApi = {
   listCharacters(
     gameId: string,
     options?: { name?: string; all?: boolean },
-  ): Promise<unknown> {
+  ): Promise<ListCharactersResponse> {
     const params = new URLSearchParams();
     if (options?.name) params.set("name", options.name);
     if (options?.all) params.set("all", "true");
     const qs = params.toString() ? `?${params.toString()}` : "";
-    return get(`/api/games/${gameId}/characters${qs}`);
+    return get<ListCharactersResponse>(
+      `/api/games/${gameId}/characters${qs}`,
+    );
   },
 
-  getActiveCharacter(gameId: string): Promise<unknown> {
-    return get(`/api/games/${gameId}/characters/active`);
+  getActiveCharacter(gameId: string): Promise<ActiveCharacterResponse> {
+    return get<ActiveCharacterResponse>(
+      `/api/games/${gameId}/characters/active`,
+    );
   },
 
-  getCharacter(characterId: string): Promise<unknown> {
-    return get(`/api/characters/${characterId}`);
+  getCharacter(
+    gameId: string,
+    patientId: string,
+  ): Promise<PatientDetailResponse> {
+    return get<PatientDetailResponse>(
+      `/api/games/${gameId}/characters/${patientId}`,
+    );
   },
 
-  createPatient(gameId: string, data: Record<string, unknown>): Promise<unknown> {
-    return post(`/api/games/${gameId}/characters/patients`, data);
+  createPatient(
+    gameId: string,
+    data: Record<string, unknown>,
+  ): Promise<CreatePatientResponse> {
+    return post<CreatePatientResponse>(
+      `/api/games/${gameId}/characters/patients`,
+      data,
+    );
   },
 
-  switchActive(gameId: string, patientId: string): Promise<unknown> {
-    return put(`/api/games/${gameId}/characters/active`, {
-      patient_id: patientId,
-    });
+  updatePatient(
+    gameId: string,
+    patientId: string,
+    data: Record<string, unknown>,
+  ): Promise<UpdatePatientResponse> {
+    return put<UpdatePatientResponse>(
+      `/api/games/${gameId}/characters/${patientId}`,
+      data,
+    );
   },
 
-  deletePatient(characterId: string): Promise<unknown> {
-    return del(`/api/characters/${characterId}`);
+  switchActive(
+    gameId: string,
+    patientId: string,
+  ): Promise<SwitchCharacterResponse> {
+    return put<SwitchCharacterResponse>(
+      `/api/games/${gameId}/characters/active`,
+      { patient_id: patientId },
+    );
+  },
+
+  deletePatient(
+    gameId: string,
+    patientId: string,
+  ): Promise<DeletePatientResponse> {
+    return del<DeletePatientResponse>(
+      `/api/games/${gameId}/characters/${patientId}`,
+    );
   },
 };
 
@@ -91,12 +122,8 @@ export const regionsApi = {
 };
 
 export const itemsApi = {
-  listDefinitions(gameId: string): Promise<unknown> {
-    return get(`/api/games/${gameId}/items`);
-  },
-
-  listInventory(gameId: string): Promise<unknown> {
-    return get(`/api/games/${gameId}/items/inventory`);
+  listInventory(gameId: string, patientId: string): Promise<unknown> {
+    return get(`/api/games/${gameId}/items/inventory/${patientId}`);
   },
 };
 

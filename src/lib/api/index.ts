@@ -2,7 +2,6 @@ export { request, get, post, put, del, ApiError, getBaseUrl, setBaseUrl, getWsBa
 export { authApi } from "./auth";
 export {
   gamesApi,
-  sessionsApi,
   charactersApi,
   regionsApi,
   itemsApi,

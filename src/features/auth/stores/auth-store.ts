@@ -5,7 +5,6 @@ import { authApi } from "@/lib/api";
 interface AuthUser {
   id: string;
   username: string;
-  email: string | null;
   role: string;
 }
 
@@ -50,9 +49,8 @@ export const useAuthStore = create<AuthState>()(
           const profile = await authApi.getMe();
           set({
             user: {
-              id: profile.id,
+              id: profile.user_id,
               username: profile.username,
-              email: profile.email,
               role: profile.role,
             },
           });

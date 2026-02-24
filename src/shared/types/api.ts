@@ -4,74 +4,100 @@
 
 /** Auth responses */
 export interface TokenResponse {
-  access_token: string;
-  token_type: string;
   user_id: string;
+  access_token: string;
+  expires_at: string;
 }
 
 export interface UserProfileResponse {
-  id: string;
+  user_id: string;
   username: string;
-  email: string | null;
   role: string;
+  is_active: boolean;
+  created_at: string;
   platform_bindings: PlatformBinding[];
 }
 
 export interface PlatformBinding {
-  id: string;
   platform: string;
   platform_uid: string;
+  bound_at: string;
 }
 
 /** Game responses */
 export interface ListGamesResponse {
-  games: GameBrief[];
+  games: GameSummary[];
 }
 
-export interface GameBrief {
-  id: string;
+export interface GameSummary {
+  game_id: string;
   name: string;
   status: string;
-  player_count: number;
-  role: string;
+  created_at: string | null;
 }
 
 export interface GameDetailResponse {
-  id: string;
+  game_id: string;
   name: string;
   status: string;
+  config: Record<string, unknown> | null;
   players: GamePlayerInfo[];
 }
 
 export interface GamePlayerInfo {
   user_id: string;
-  username: string;
+  username: string | null;
   role: string;
   active_patient_id: string | null;
+  active_patient_name: string | null;
 }
 
 /** Character responses */
 export interface ListCharactersResponse {
-  characters: CharacterBrief[];
+  game_id: string;
+  characters: PatientSummary[];
 }
 
-export interface CharacterBrief {
+export interface PatientSummary {
   patient_id: string;
-  patient_name: string;
+  name: string;
   soul_color: string;
-  ghost_id: string | null;
-  ghost_name: string | null;
+}
+
+export interface CreatePatientResponse {
+  patient_id: string;
+  name: string;
+  swap_file: Record<string, unknown>;
 }
 
 export interface ActiveCharacterResponse {
+  patient: PatientBrief;
+  ghost: GhostDetail | null;
+}
+
+export interface PatientBrief {
+  id: string;
+  name: string;
+  soul_color: string;
+  gender: string | null;
+  age: number | null;
+  height: string | null;
+  weight: string | null;
+  identity: string | null;
+  appearance: string | null;
+  statement: string | null;
+  portrait_url: string | null;
+  region_id: string | null;
+  location_id: string | null;
+}
+
+export interface PatientDetailResponse {
   patient: PatientFull;
-  ghost: GhostFull | null;
+  ghost: GhostDetail | null;
 }
 
 export interface PatientFull {
   id: string;
-  user_id: string;
-  game_id: string;
   name: string;
   soul_color: string;
   gender: string | null;
@@ -88,30 +114,30 @@ export interface PatientFull {
   current_location_id: string | null;
 }
 
-export interface GhostFull {
+export interface UpdatePatientResponse {
+  patient: PatientFull;
+}
+
+export interface GhostDetail {
   id: string;
-  current_patient_id: string;
-  origin_patient_id: string;
   name: string;
   cmyk: { C: number; M: number; Y: number; K: number };
   hp: number;
   hp_max: number;
   mp: number;
   mp_max: number;
-  archive_unlock: Record<string, boolean>;
-  origin_name: string;
-  origin_identity: string | null;
-  origin_soul_color: string;
-  origin_ideal_projection: string | null;
+  appearance: string | null;
+  personality: string | null;
   print_abilities: PrintAbilityInfo[];
   buffs: BuffInfo[];
-  color_fragments: ColorFragmentInfo[];
+  origin_data: Record<string, unknown>;
 }
 
 export interface PrintAbilityInfo {
   id: string;
   name: string;
   color: string;
+  description: string | null;
   ability_count: number;
 }
 
@@ -119,26 +145,49 @@ export interface BuffInfo {
   id: string;
   name: string;
   expression: string;
-  buff_type: string;
-  remaining_rounds: number | null;
+  buff_type: string | null;
+  remaining_rounds: number;
 }
 
-export interface ColorFragmentInfo {
-  id: string;
-  color: string;
-  value: number;
-  redeemed: boolean;
+export interface SwitchCharacterResponse {
+  active_patient_id: string;
+}
+
+export interface DeletePatientResponse {
+  deleted: string;
+}
+
+/** Ghost responses */
+export interface GhostSummary {
+  ghost_id: string;
+  name: string;
+  current_patient_id: string | null;
+  current_patient_name: string | null;
+  cmyk: { C: number; M: number; Y: number; K: number };
+  hp: number;
+  hp_max: number;
+}
+
+export interface ListGhostsResponse {
+  game_id: string;
+  ghosts: GhostSummary[];
 }
 
 /** Session responses */
-export interface SessionInfoResponse {
-  id: string;
-  game_id: string;
+export interface SessionSummary {
+  session_id: string;
   status: string;
-  started_at: string;
-  ended_at: string | null;
   region_id: string | null;
+  region_name: string | null;
   location_id: string | null;
+  location_name: string | null;
+  started_at: string | null;
+  ended_at: string | null;
+}
+
+export interface ListSessionsResponse {
+  game_id: string;
+  sessions: SessionSummary[];
 }
 
 /** Region responses */
@@ -154,27 +203,28 @@ export interface RegionInfo {
 }
 
 /** Item responses */
-export interface ListInventoryResponse {
-  items: InventoryItemInfo[];
-}
-
 export interface InventoryItemInfo {
-  id: string;
   item_def_id: string;
   count: number;
 }
 
-/** Communication responses */
-export interface ListPendingCommunicationsResponse {
-  communications: CommunicationInfo[];
+export interface ListInventoryResponse {
+  patient_id: string;
+  items: InventoryItemInfo[];
 }
 
-export interface CommunicationInfo {
+/** Communication responses */
+export interface PendingCommInfo {
   id: string;
   initiator_patient_id: string;
+  initiator_patient_name: string;
   target_patient_id: string;
+  target_patient_name: string;
   status: string;
-  transferred_ability_id: string | null;
+}
+
+export interface ListPendingCommunicationsResponse {
+  pending_requests: PendingCommInfo[];
 }
 
 /** Engine result (WebSocket + event response) */

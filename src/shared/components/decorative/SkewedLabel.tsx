@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 interface SkewedLabelProps {
   children: React.ReactNode;
-  color?: "soul-c" | "soul-m" | "soul-y" | "soul-k" | "primary";
+  color?: "soul-c" | "soul-m" | "soul-y" | "soul-k" | "primary" | "accent";
   className?: string;
 }
 
@@ -12,6 +12,7 @@ const colorClasses: Record<string, string> = {
   "soul-y": "bg-soul-y text-black",
   "soul-k": "bg-soul-k text-white border border-foreground/20",
   primary: "bg-primary text-primary-foreground",
+  accent: "bg-accent text-accent-foreground",
 };
 
 export function SkewedLabel({

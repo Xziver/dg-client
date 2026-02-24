@@ -2,13 +2,13 @@
  * Typed localStorage wrapper with JSON serialization
  */
 export const storage = {
-  get<T>(key: string, fallback: T): T {
+  get<T>(key: string, fallback?: T): T | null {
     try {
       const raw = localStorage.getItem(key);
-      if (raw === null) return fallback;
+      if (raw === null) return fallback ?? null;
       return JSON.parse(raw) as T;
     } catch {
-      return fallback;
+      return fallback ?? null;
     }
   },
 

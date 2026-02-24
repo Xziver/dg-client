@@ -5,11 +5,15 @@ import {
   redirect,
   Outlet,
 } from "@tanstack/react-router";
+import { z } from "zod";
 import { useAuthStore } from "@/features/auth/stores/auth-store";
 import { ProtectedLayout } from "@/app/ProtectedLayout";
 import { PlaceholderPage } from "@/app/PlaceholderPage";
 import { LoginTerminal } from "@/features/auth/components/LoginTerminal";
 import { MainMenu } from "@/features/menu/components/MainMenu";
+import { ProfilePage } from "@/features/profile/components/ProfilePage";
+import { PatientFormPage } from "@/features/patient-form/components/PatientFormPage";
+import { CharacterPage } from "@/features/character/components/CharacterPage";
 
 // Root layout
 const rootRoute = createRootRoute({
@@ -50,23 +54,33 @@ const menuRoute = createRoute({
 const profileRoute = createRoute({
   getParentRoute: () => protectedRoute,
   path: "/profile",
-  component: () => <PlaceholderPage title="PROFILE" subtitle="角色档案管理" />,
+  component: ProfilePage,
 });
 
-// Create new profile (patient form)
+// Create / edit patient form
+const profileNewSearchSchema = z.object({
+  gameId: z.string().optional(),
+  patientId: z.string().optional(),
+});
+
 const profileNewRoute = createRoute({
   getParentRoute: () => protectedRoute,
   path: "/profile/new",
-  component: () => (
-    <PlaceholderPage title="NEW PROFILE" subtitle="患者信息录入" />
-  ),
+  component: PatientFormPage,
+  validateSearch: profileNewSearchSchema,
 });
 
 // Character info
+const characterSearchSchema = z.object({
+  gameId: z.string().optional(),
+  patientId: z.string().optional(),
+});
+
 const characterRoute = createRoute({
   getParentRoute: () => protectedRoute,
   path: "/character",
-  component: () => <PlaceholderPage title="CHARACTER" subtitle="角色信息" />,
+  component: CharacterPage,
+  validateSearch: characterSearchSchema,
 });
 
 // Placeholder routes
