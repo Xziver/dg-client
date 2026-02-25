@@ -34,6 +34,35 @@ function getInvalidationKeys(
 }
 
 /**
+ * Event type → query key fallback mapping.
+ * Used when state_changes is empty to still invalidate relevant caches.
+ */
+const EVENT_TYPE_INVALIDATION: Record<string, readonly string[]> = {
+  attribute_set: ["ghost"],
+  buff_add: ["ghost"],
+  buff_remove: ["ghost"],
+  ability_add: ["ghost"],
+  item_grant: ["patient"],
+};
+
+function getEventTypeFallbackKeys(
+  gameId: string,
+  eventType: string,
+): readonly (readonly unknown[])[] {
+  const entityTypes = EVENT_TYPE_INVALIDATION[eventType];
+  if (!entityTypes) return [];
+
+  const keys: (readonly unknown[])[] = [];
+  for (const entityType of entityTypes) {
+    if (entityType === "ghost" || entityType === "patient") {
+      keys.push(queryKeys.activeCharacter(gameId));
+      keys.push(queryKeys.characters(gameId));
+    }
+  }
+  return keys;
+}
+
+/**
  * Hook: connect WebSocket when a game is active, disconnect on cleanup.
  * Automatically invalidates TanStack Query caches based on state_changes.
  *
@@ -64,13 +93,21 @@ export function useGameWebSocket(): void {
     if (!gameId) return;
 
     const unsubscribe = wsManager.onMessage((result: EngineResult) => {
-      if (!result.state_changes?.length) return;
+      if (!result.success) return;
 
       // Collect unique query keys to invalidate
       const keysToInvalidate = new Set<string>();
 
-      for (const change of result.state_changes) {
-        const keys = getInvalidationKeys(gameId, change);
+      if (result.state_changes?.length) {
+        for (const change of result.state_changes) {
+          const keys = getInvalidationKeys(gameId, change);
+          for (const key of keys) {
+            keysToInvalidate.add(JSON.stringify(key));
+          }
+        }
+      } else {
+        // Fallback: infer from event_type when state_changes is absent
+        const keys = getEventTypeFallbackKeys(gameId, result.event_type);
         for (const key of keys) {
           keysToInvalidate.add(JSON.stringify(key));
         }
